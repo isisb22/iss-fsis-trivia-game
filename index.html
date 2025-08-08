@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISS/FSIS Fact or Fiction Trivia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Basic Reset & Body Styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #004E8C, #0076B6); /* Blue gradient inspired by presentation colors */
+            color: #fff;
+            overflow: hidden; /* Prevent scrollbars */
+            padding: 20px; /* Add some padding for smaller screens */
+            box-sizing: border-box;
+        }
+
+        /* Game Container */
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.1); /* Slightly transparent white */
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px); /* Frosted glass effect */
+            -webkit-backdrop-filter: blur(5px); /* For Safari */
+        }
+
+        /* Title */
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            color: #FFD700; /* Gold color for title */
+        }
+
+        /* Question Area */
+        .question-area {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4em;
+            font-weight: 600;
+            line-height: 1.5;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Buttons Container */
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+        }
+
+        /* Button Styling */
+        .btn {
+            background-color: #007BFF; /* Blue button */
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            flex: 1; /* Allow buttons to grow and shrink */
+            min-width: 120px; /* Minimum width for buttons */
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+            transform: translateY(-3px);
+            box-shadow: 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Specific button colors */
+        #fact-btn { background-color: #28A745; } /* Green for Fact */
+        #fact-btn:hover { background-color: #218838; }
+
+        #fiction-btn { background-color: #DC3545; } /* Red for Fiction */
+        #fiction-btn:hover { background-color: #C82333; }
+
+        #next-btn, #restart-btn { background-color: #6C757D; } /* Gray for Next/Restart */
+        #next-btn:hover, #restart-btn:hover { background-color: #5A6268; }
+        
+        /* Feedback Message */
+        .feedback {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            min-height: 30px; /* Reserve space to prevent layout shift */
+        }
+
+        .feedback.correct { color: #D4EDDA; /* Light green */ }
+        .feedback.incorrect { color: #F8D7DA; /* Light red */ }
+
+
+        /* Score Display */
+        .score-area {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2em;
+            }
+            .question-area {
+                font-size: 1.2em;
+                padding: 15px;
+            }
+            .btn {
+                padding: 12px 20px;
+                font-size: 1em;
+            }
+            .buttons-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>ISS/FSIS Fact or Fiction Trivia</h1>
+        <div class="question-area" id="question-text">
+            Click "Start Game" to begin!
+        </div>
+        <div class="buttons-container">
+            <button class="btn" id="fact-btn">Fact</button>
+            <button class="btn" id="fiction-btn">Fiction</button>
+        </div>
+        <div class="feedback" id="feedback-message"></div>
+        <div class="score-area">Score: <span id="score">0</span> / <span id="total-questions">0</span></div>
+        <button class="btn" id="next-btn">Next Question</button>
+        <button class="btn" id="restart-btn" style="display: none;">Restart Game</button>
+    </div>
+
+    <script>
+        // Array of trivia questions based on the "Leading with Excellence ISS-FSIS" presentation.
+        const questions = [
+            {
+                question: "Fact or Fiction: The June 9 travel bans suspended entry for certain foreign nationals, but F and J visa holders were exempt from the full ban countries.",
+                answer: "Fiction",
+                explanation: "The presentation states that the full ban countries had a 'Complete suspension, including F and J visa holders.'"
+            },
+            {
+                question: "Fact or Fiction: As of July 2025, a new visa restriction means many F and J visa holders from 26 primarily African nations are issued only a 3-month, single-entry visa.",
+                answer: "Fact",
+                explanation: "The slides mention '3-Month, Single-entry Visa Restrictions' affecting 26 primarily African nations, requiring a new visa application after one international trip."
+            },
+            {
+                question: "Fact or Fiction: For students applying for F or J visas, it is recommended to set their social media accounts to private to avoid review by consular officials.",
+                answer: "Fiction",
+                explanation: "The presentation advises students to 'Set social media accounts to public' and 'Be prepared for social media review' by U.S. consular officials and CBP officers."
+            },
+            {
+                question: "Fact or Fiction: The H-1B visa has a maximum duration of 6 years, with certain exceptions for individuals with pending green card applications.",
+                answer: "Fact",
+                explanation: "The slide on E-3, H-1B, O-1, & TN workers states that the H-1B is for 'Temporary employment with maximum 6 years (with exceptions).'"
+            },
+            {
+                question: "Fact or Fiction: The E-3 visa is only for Australian citizens working in specialty occupations.",
+                answer: "Fact",
+                explanation: "The presentation defines E-3 as being for 'Australian citizens only in specialty occupations.'"
+            },
+            {
+                question: "Fact or Fiction: J-1 Exchange Visitor programs can be used for UH employment.",
+                answer: "Fiction",
+                explanation: "The slides on the UH J-1 Exchange Visitor Program state that the program 'Cannot be used for UH employment. Intent is to return to home country.'"
+            },
+            {
+                question: "Fact or Fiction: The FSIS deadline for inviting a J-1 Exchange Visitor is one month before the intended start date.",
+                answer: "Fiction",
+                explanation: "The 'Tips for inviting J-1 Exchange Visitors' slide states the FSIS deadline is 'Three months before intended start date.'"
+            },
+            {
+                question: "Fact or Fiction: The EB-1 Outstanding Professor or Researcher permanent residence sponsorship requires a Labor Certification from the Department of Labor.",
+                answer: "Fiction",
+                explanation: "The presentation notes that for EB-1, the 'Process: Department initiates; FSIS files I-140 with USCIS. No Labor Certification.'"
+            },
+            {
+                question: "Fact or Fiction: The top major for international students overall is Marine Biology.",
+                answer: "Fact",
+                explanation: "Based on the 'Top 5 Majors Overall' slide, Marine Biology is the top major."
+            },
+            {
+                question: "Fact or Fiction: Departments should keep ISS informed of changes in enrollment or arrival status for new students with visa delays.",
+                answer: "Fact",
+                explanation: "The presentation includes 'Keep ISS informed of changes in enrollment or arrival status' as a best practice to support visa delays."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let quizStarted = false;
+
+        // Get DOM elements
+        const questionText = document.getElementById('question-text');
+        const factBtn = document.getElementById('fact-btn');
+        const fictionBtn = document.getElementById('fiction-btn');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const scoreDisplay = document.getElementById('score');
+        const totalQuestionsDisplay = document.getElementById('total-questions');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Initialize total questions display
+        totalQuestionsDisplay.textContent = questions.length;
+
+        // Function to display the current question
+        function displayQuestion() {
+            if (currentQuestionIndex < questions.length) {
+                const q = questions[currentQuestionIndex];
+                questionText.textContent = q.question;
+                feedbackMessage.textContent = ''; // Clear previous feedback
+                feedbackMessage.className = 'feedback'; // Reset feedback class
+                factBtn.disabled = false;
+                fictionBtn.disabled = false;
+                nextBtn.style.display = 'none'; // Hide next button until answered
+            } else {
+                endGame();
+            }
+        }
+
+        // Function to check the user's answer
+        function checkAnswer(userAnswer) {
+            if (!quizStarted) return; // Prevent answering before starting
+
+            const q = questions[currentQuestionIndex];
+            factBtn.disabled = true;
+            fictionBtn.disabled = true;
+
+            if (userAnswer === q.answer) {
+                score++;
+                feedbackMessage.textContent = `Correct! 🎉 ${q.explanation}`;
+                feedbackMessage.classList.add('correct');
+            } else {
+                feedbackMessage.textContent = `Incorrect. 😔 The correct answer was ${q.answer}. ${q.explanation}`;
+                feedbackMessage.classList.add('incorrect');
+            }
+            scoreDisplay.textContent = score;
+            nextBtn.style.display = 'block'; // Show next button
+        }
+
+        // Function to move to the next question
+        function nextQuestion() {
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        // Function to end the game
+        function endGame() {
+            questionText.textContent = `Quiz Over! You scored ${score} out of ${questions.length}!`;
+            factBtn.style.display = 'none';
+            fictionBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+            feedbackMessage.textContent = 'Great job learning about nonimmigrant visas!';
+            feedbackMessage.classList.remove('correct', 'incorrect');
+            feedbackMessage.style.color = '#FFD700'; // Gold color for end message
+            restartBtn.style.display = 'block'; // Show restart button
+            quizStarted = false; // Set quiz as ended
+        }
+
+        // Function to restart the game
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = score;
+            factBtn.style.display = 'inline-block';
+            fictionBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'block'; // Show next button for new game
+            restartBtn.style.display = 'none';
+            feedbackMessage.style.color = '#fff'; // Reset feedback color
+            startGame(); // Restart the game
+        }
+
+        // Function to start the game
+        function startGame() {
+            quizStarted = true;
+            displayQuestion();
+        }
+
+        // Event Listeners
+        factBtn.addEventListener('click', () => checkAnswer('Fact'));
+        fictionBtn.addEventListener('click', () => checkAnswer('Fiction'));
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartGame);
+
+        // Initial call to start the game when the page loads
+        window.onload = startGame;
+    </script>
+</body>
+</html>
